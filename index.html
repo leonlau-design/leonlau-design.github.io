@@ -1,29 +1,66 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LEON LAU — Interior Design</title><style>
-*{margin:0;box-sizing:border-box}body{background:#0a0a0a;color:#f2f0ec;font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-weight:300}
-.wrap{max-width:720px;margin:0 auto;padding:64px 28px}
-.en{letter-spacing:.35em;text-transform:uppercase}.copper{color:#b08d6a}
-h1{font-size:64px;font-weight:200;letter-spacing:.18em;line-height:1.1}
-.sub{margin-top:18px;font-size:15px;letter-spacing:.3em;color:#b08d6a}
-.rule{height:1px;background:#333;margin:56px 0}
-h2{font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:#b08d6a;margin-bottom:24px;font-weight:400}
-p{line-height:2;color:#cfcbc4;font-size:15px}
-.proj{padding:28px 0;border-bottom:1px solid #222}
-.proj .t{font-size:26px;font-weight:200;letter-spacing:.12em}
-.proj .m{margin-top:8px;font-size:12px;letter-spacing:.25em;color:#8a857c;text-transform:uppercase}
-.foot{margin-top:64px;font-size:12px;letter-spacing:.25em;color:#8a857c;line-height:2.2}
-a{color:#b08d6a;text-decoration:none}
-</style></head><body><div class="wrap">
-<div class="en copper" style="font-size:12px">Interior Design · Guangzhou</div>
-<h1 style="margin-top:24px">LEON<br>LAU</h1>
-<div class="sub">室内设计 · 空间设计</div>
-<div class="rule"></div>
-<h2>Profile 简介</h2>
-<p>室内设计师，专注商业空间、酒店与住宅设计。以 SketchUp 为核心工作流，配合 AutoCAD、3ds Max 与 V-Ray，从概念方案到施工落地全程跟进。</p>
-<div class="rule"></div>
-<h2>Selected Works 精选作品</h2>
-<div class="proj"><div class="t">DARUMA Teppanyaki</div><div class="m">Restaurant · 餐饮空间</div></div>
-<div class="proj"><div class="t">Commercial Complex</div><div class="m">Retail · 商业综合体</div></div>
-<div class="proj"><div class="t">Hotel Lobby</div><div class="m">Hospitality · 酒店空间</div></div>
-<div class="proj"><div class="t">Campus Space</div><div class="m">Education · 校园空间</div></div>
-<div class="foot">作品集整理中 · Portfolio in progress<br><a href="mailto:leon.lau.studio@icloud.com">leon.lau.studio@icloud.com</a></div>
-</div></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leon Lau 刘元 — Interior Design Portfolio 2027</title>
+<meta name="description" content="Leon Lau 刘元，室内设计师，广州。Hospitality · Commercial · Campus。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0a0a0a;color:#eee;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+header{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(10,10,10,.88);backdrop-filter:blur(8px);border-bottom:1px solid #2a2a2a}
+header b{letter-spacing:.18em;font-weight:300;font-size:14px}header b span{color:#b08d57}
+#count{margin-left:auto;color:#999;font-size:12px;letter-spacing:.1em}
+#menuBtn{background:none;border:1px solid #444;color:#eee;padding:5px 12px;border-radius:99px;font-size:12px}
+#bar{position:fixed;top:0;left:0;height:2px;background:#b08d57;z-index:30;width:0}
+#menu{position:fixed;inset:0;z-index:40;background:rgba(8,8,8,.97);display:none;padding:70px 28px;overflow:auto}
+#menu.open{display:block}#menu a{display:block;color:#eee;text-decoration:none;padding:13px 0;border-bottom:1px solid #222;font-size:16px;letter-spacing:.06em}
+#menu a small{color:#b08d57;margin-right:14px}#menu .x{position:absolute;top:14px;right:18px;background:none;border:0;color:#eee;font-size:26px}
+main{padding-top:49px;max-width:760px;margin:0 auto}
+figure{margin:0 0 6px;position:relative;background:#141414;aspect-ratio:2/3}
+figure img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
+figure .shield{position:absolute;inset:0;z-index:2}
+figure .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#555;letter-spacing:.3em;font-size:13px}
+footer{padding:44px 20px 60px;text-align:center;color:#aaa;font-size:14px;line-height:2}
+footer a{color:#b08d57;text-decoration:none}
+#zoom{position:fixed;inset:0;z-index:50;background:#000;display:none;overflow:auto}
+#zoom.open{display:block}#zoom .wrap{position:relative;min-height:100%;display:flex;align-items:center}
+#zoom img{width:100%;display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none;transition:transform .25s}
+#zoom.big img{transform:scale(2.2)}
+#zoom .shield{position:absolute;inset:0;z-index:2}
+#zoom .x{position:fixed;top:12px;right:16px;z-index:3;background:rgba(0,0,0,.5);border:1px solid #555;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px}
+</style></head><body>
+<div id="bar"></div>
+<header><b>LEON LAU <span>刘元</span></b><span id="count">1 / 63</span><button id="menuBtn">目录</button></header>
+<nav id="menu"><button class="x" onclick="menu.classList.remove('open')">×</button><div id="links"></div></nav>
+<main id="main"></main>
+<footer>LEON LAU 刘元 · 室内设计师 · 广州<br>
+<a href="tel:+8618520505857">+86 185 2050 5857</a> · <a href="mailto:6312277@gmail.com">6312277@gmail.com</a></footer>
+<div id="zoom"><button class="x" onclick="zoom.classList.remove('open','big')">×</button>
+<div class="wrap"><img id="zimg" alt="" draggable="false"><div class="shield" id="zshield"></div></div></div>
+<script>
+const chapters=[[1,"封面"],[6,"01 马尔代夫 · 海岛度假村"],[10,"02 广州 · 酒店公区与客房"],[15,"03 广州 · 街舞工作室"],[18,"04 深圳 · 商业展示中心"],[24,"05 广州 · 酒店酒吧概念"],[27,"06 美陈装置"],[30,"07 私人别墅"],[43,"08 香港 · 校园空间"],[53,"09 酒店概念平面"],[56,"10 小户型改造"],[59,"11 教堂扩建研究"],[62,"尾声 · 联系"]];
+const main=document.getElementById('main'),menu=document.getElementById('menu'),zoom=document.getElementById('zoom');
+const links=document.getElementById('links');
+chapters.forEach(([p,t])=>{const a=document.createElement('a');a.href='#p'+p;a.innerHTML='<small>'+String(p).padStart(2,'0')+'</small>'+t;a.onclick=()=>menu.classList.remove('open');links.appendChild(a)});
+document.getElementById('menuBtn').onclick=()=>menu.classList.add('open');
+const urls={};
+for(let i=1;i<=63;i++){const f=document.createElement('figure');f.id='p'+i;f.dataset.page=i;
+f.innerHTML='<div class="ph">'+String(i).padStart(2,'0')+' / 63</div><div class="shield"></div>';
+f.querySelector('.shield').onclick=()=>{if(urls[i]){document.getElementById('zimg').src=urls[i];zoom.classList.add('open')}};
+main.appendChild(f)}
+async function load(i){for(let t=0;t<4;t++){try{const r=await fetch('pages/p'+String(i).padStart(2,'0')+'.b64.txt');if(!r.ok)throw 0;
+const b=await r.text();const bin=atob(b.trim());const bytes=new Uint8Array(bin.length);
+for(let j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
+urls[i]=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
+const f=document.getElementById('p'+i);const img=document.createElement('img');img.alt='Portfolio page '+i;img.draggable=false;img.src=urls[i];
+f.insertBefore(img,f.firstChild);f.querySelector('.ph').remove();return}catch(e){await new Promise(s=>setTimeout(s,800*(t+1)))}}}
+let next=1;async function worker(){while(next<=63){await load(next++)}}
+for(let k=0;k<4;k++)worker();
+const count=document.getElementById('count'),bar=document.getElementById('bar');
+addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight);
+bar.style.width=(p*100)+'%';count.textContent=Math.min(63,Math.max(1,Math.round(p*62)+1))+' / 63'},{passive:true});
+let lastTap=0;document.getElementById('zshield').onclick=()=>{const now=Date.now();
+if(now-lastTap<320)zoom.classList.toggle('big');lastTap=now};
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>e.preventDefault());
+</script></body></html>
