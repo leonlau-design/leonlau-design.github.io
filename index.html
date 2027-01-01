@@ -45,52 +45,99 @@ const main=document.getElementById('main'),menu=document.getElementById('menu');
 const links=document.getElementById('links');
 chapters.forEach(([p,t])=>{const a=document.createElement('a');a.href='#p'+p;a.innerHTML='<small>'+String(p).padStart(2,'0')+'</small>'+t;a.onclick=()=>menu.classList.remove('open');links.appendChild(a)});
 document.getElementById('menuBtn').onclick=()=>menu.classList.add('open');
-const urls={},blobs={},rendered={},rendering={},near={};
-for(let i=1;i<=60;i++)urls[i]='img/p'+String(i).padStart(2,'0')+'.svg?v=1200d';
-async function fetchBlob(i){
-  if(blobs[i])return blobs[i];
+/* Two sources for the same page files: this site (GitHub Pages, slow or
+   unreachable for some mainland networks without a VPN) and the jsDelivr
+   CDN mirror of the same repository. The cover is fetched from both and
+   whichever finishes first wins for the rest of the visit; the loser is
+   aborted. Any later failure falls back to the other source. */
+const SOURCES=['img/','https://cdn.jsdelivr.net/gh/leonlau-design/leonlau-design.github.io@main/img/'];
+let sourceOrder=[0,1],sourcePicked=false;
+const blobs={},inflight={},rendered={},rendering={},near={},retries={};
+function pageUrl(src,i){return SOURCES[src]+'p'+String(i).padStart(2,'0')+'.svg?v=1200d'}
+async function fetchFrom(src,i,signal){
+  const r=await fetch(pageUrl(src,i),{cache:'force-cache',signal});
+  if(!r.ok)throw new Error(r.status);
+  return r.blob();
+}
+async function fetchBlobInner(i){
+  if(!sourcePicked){
+    sourcePicked=true;
+    const ctrls=[new AbortController(),new AbortController()];
+    try{
+      const winner=await Promise.any([0,1].map(async src=>{
+        const blob=await fetchFrom(src,i,ctrls[src].signal);
+        return {src,blob};
+      }));
+      ctrls[1-winner.src].abort();
+      sourceOrder=[winner.src,1-winner.src];
+      return winner.blob;
+    }catch(e){/* both failed; fall through to retry loop */}
+  }
   let err;
   for(let t=0;t<3;t++){
-    try{const r=await fetch(urls[i],{cache:'force-cache'});if(!r.ok)throw new Error(r.status);
-      blobs[i]=await r.blob();return blobs[i]}
-    catch(e){err=e;await new Promise(s=>setTimeout(s,700*(t+1)))}
+    for(const src of sourceOrder){
+      try{return await fetchFrom(src,i)}catch(e){err=e}
+    }
+    await new Promise(s=>setTimeout(s,700*(t+1)));
   }
   throw err;
 }
-/* Decode off-DOM only; no image element ever enters the page, so there is
-   no image node for right-click save or search-by-image to act on. */
-async function decode(blob){
-  if(window.createImageBitmap){
-    try{return await createImageBitmap(blob)}catch(e){}
+function fetchBlob(i){
+  if(blobs[i])return Promise.resolve(blobs[i]);
+  if(!inflight[i]){
+    inflight[i]=fetchBlobInner(i).then(b=>{blobs[i]=b;delete inflight[i];return b},
+      e=>{delete inflight[i];throw e});
   }
+  return inflight[i];
+}
+/* Decode off-DOM only; no image element ever enters the page, so there is
+   no image node for right-click save or search-by-image to act on.
+   createImageBitmap is deliberately not used: with SVG blobs it fails or
+   yields a blank bitmap in some mobile browsers, which showed as black
+   pages. The plain Image path is the reliable one. */
+async function decode(blob){
   const url=URL.createObjectURL(blob);
+  const im=new Image();im.decoding='async';
   try{
-    const im=new Image();im.decoding='async';
     await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=url});
     if(im.decode)await im.decode().catch(()=>{});
-    return im;
-  }finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+    if(!im.naturalWidth)throw new Error('blank');
+    return {im,url};
+  }catch(e){URL.revokeObjectURL(url);throw e}
 }
-function drawTo(canvas,src,w){
+function drawTo(canvas,im,w){
   const h=Math.round(w*3/2);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   const ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,w,h);
-  ctx.drawImage(src,0,0,w,h);
-  if(src.close)src.close();
+  ctx.drawImage(im,0,0,w,h);
+  /* A failed SVG rasterisation leaves a fully transparent canvas, which
+     looks like a black page. Detect it so the caller can retry. */
+  const pts=[[2,2],[w>>1,h>>1],[w-3,h-3]];
+  const blank=pts.every(([x,y])=>ctx.getImageData(x,y,1,1).data[3]===0);
+  if(blank)throw new Error('blank canvas');
 }
 async function renderPage(i){
   if(rendered[i]||rendering[i])return;rendering[i]=1;
   const f=document.getElementById('p'+i),canvas=f.querySelector('canvas');
   try{
-    const src=await decode(await fetchBlob(i));
-    const dpr=Math.min(window.devicePixelRatio||1,2.5);
-    const w=Math.max(600,Math.min(1200,Math.ceil(f.clientWidth*dpr)));
-    drawTo(canvas,src,w);
-    rendered[i]=1;
+    const {im,url}=await decode(await fetchBlob(i));
+    try{
+      const dpr=Math.min(window.devicePixelRatio||1,2);
+      const w=Math.max(600,Math.min(1000,Math.ceil(f.clientWidth*dpr)));
+      drawTo(canvas,im,w);
+    }finally{URL.revokeObjectURL(url)}
+    rendered[i]=1;retries[i]=0;
     const ph=f.querySelector('.ph');if(ph)ph.style.display='none';
+    if(i===1)reveal();
     if(!near[i])releasePage(i); /* fast scroll passed it while decoding */
-  }catch(e){/* placeholder stays; next approach retries */}
+  }catch(e){
+    /* Keep the placeholder and retry while the page is still near. */
+    if(near[i]&&(retries[i]=(retries[i]||0)+1)<=4){
+      setTimeout(()=>{if(near[i])renderPage(i)},1200*retries[i]);
+    }
+    if(i===1&&retries[i]>4)reveal();
+  }
   rendering[i]=0;
 }
 function releasePage(i){
@@ -99,34 +146,42 @@ function releasePage(i){
   canvas.width=2;canvas.height=3; /* frees the backing bitmap on Safari */
   const ph=f.querySelector('.ph');if(ph)ph.style.display='flex';
 }
-/* Render only near the viewport; release far pages to bound memory. */
+/* Render only near the viewport; release far pages to bound memory.
+   The margin keeps roughly two pages either side ready. */
 const io=new IntersectionObserver(es=>{es.forEach(e=>{
   const i=+e.target.dataset.page;
   near[i]=e.isIntersecting;
   if(e.isIntersecting)renderPage(i);else releasePage(i);
-})},{rootMargin:'1800px 0px'});
+})},{rootMargin:'1200px 0px'});
 for(let i=1;i<=60;i++){
   const f=document.createElement('figure');f.id='p'+i;f.dataset.page=i;
   f.innerHTML='<canvas width="2" height="3" aria-label="Portfolio page '+i+'"></canvas>'+
     '<div class="ph">'+String(i).padStart(2,'0')+' / 60</div><div class="shield"></div>';
   main.appendChild(f);io.observe(f);
 }
-let loadedCount=0,revealed=false,shownPct=0;
+/* Reveal as soon as the cover is on screen. Waiting for all 60 pages
+   (about 7.7MB) before showing anything is what made the site feel
+   broken on slow mainland connections; the rest streams in behind. */
+let revealed=false;
 const loadBar=document.getElementById('loadBar'),loadPct=document.getElementById('loadPct'),loader=document.getElementById('loader');
-function reveal(){if(revealed)return;revealed=true;loadBar.style.width='100%';loadPct.textContent='100%';
-setTimeout(()=>{loader.classList.add('done');document.body.classList.remove('loading');
-setTimeout(()=>loader.remove(),700)},350)}
-function bump(){loadedCount++;const target=Math.round(loadedCount/60*100);
-const step=()=>{if(shownPct<target){shownPct++;loadBar.style.width=shownPct+'%';loadPct.textContent=shownPct+'%';
-requestAnimationFrame(step)}};requestAnimationFrame(step);
-if(loadedCount>=60)reveal()}
-setTimeout(reveal,20000);
-let next=1;
-async function worker(){while(next<=60){const i=next++;
-  try{await fetchBlob(i)}catch(e){}
-  bump();
-}}
-for(let k=0;k<6;k++)worker();
+let shownPct=0;
+const creep=setInterval(()=>{if(shownPct<90){shownPct+=Math.max(1,Math.round((90-shownPct)/12));
+  loadBar.style.width=shownPct+'%';loadPct.textContent=shownPct+'%'}},350);
+function reveal(){if(revealed)return;revealed=true;clearInterval(creep);
+  loadBar.style.width='100%';loadPct.textContent='100%';
+  setTimeout(()=>{loader.classList.add('done');document.body.classList.remove('loading');
+  setTimeout(()=>loader.remove(),700);startPrefetch()},300)}
+setTimeout(reveal,15000);
+/* Prefetch the remaining pages in reading order, two at a time, after
+   the cover is visible. Pages the visitor jumps to fetch immediately
+   through the same deduplicated path. */
+let prefetchStarted=false,nextPage=2;
+function startPrefetch(){
+  if(prefetchStarted)return;prefetchStarted=true;
+  const worker=async()=>{while(nextPage<=60){const i=nextPage++;
+    try{await fetchBlob(i)}catch(e){}}};
+  worker();worker();
+}
 const count=document.getElementById('count'),bar=document.getElementById('bar');
 addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight);
 bar.style.width=(p*100)+'%';count.textContent=Math.min(60,Math.max(1,Math.round(p*59)+1))+' / 60'},{passive:true});
