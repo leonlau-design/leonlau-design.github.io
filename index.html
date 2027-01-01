@@ -41,7 +41,7 @@ body.loading{overflow:hidden}
 </style></head><body class="loading">
 <div id="loader"><div class="name">LEON LAU <span>刘元</span></div><div class="sub">INTERIOR DESIGN PORTFOLIO</div><div id="loadTrack"><div id="loadBar"></div></div><div id="loadPct">0%</div></div>
 <div id="bar"></div>
-<header><b>LEON LAU <span>刘元</span></b><span id="count">1 / 63</span><button id="menuBtn">目录</button></header>
+<header><b>LEON LAU <span>刘元</span></b><span id="count">1 / 62</span><button id="menuBtn">目录</button></header>
 <nav id="menu"><button class="x" onclick="menu.classList.remove('open')">×</button><div id="links"></div></nav>
 <main id="main"></main>
 <footer>LEON LAU 刘元 · 室内设计师 · 广州<br>
@@ -49,7 +49,7 @@ body.loading{overflow:hidden}
 <div id="zoom"><button class="x" onclick="closeZoom()">×</button>
 <div class="wrap"><img id="zimg" alt="" draggable="false"><div class="shield" id="zshield"></div></div></div>
 <script>
-const chapters=[[1,"封面"],[6,"01 马尔代夫 · 海岛度假村"],[10,"02 广州 · 酒店公区与客房"],[15,"03 广州 · 街舞工作室"],[18,"04 深圳 · 商业展示中心"],[24,"05 广州 · 酒店酒吧概念"],[27,"06 美陈装置"],[30,"07 私人别墅"],[43,"08 香港 · 校园空间"],[53,"09 酒店概念平面"],[56,"10 小户型改造"],[59,"11 教堂扩建研究"],[62,"尾声 · 联系"]];
+const chapters=[[1,"封面"],[6,"01 马尔代夫 · 海岛度假村"],[10,"02 广州 · 酒店公区与客房"],[14,"03 广州 · 街舞工作室"],[17,"04 深圳 · 商业展示中心"],[23,"05 广州 · 酒店酒吧概念"],[26,"06 美陈装置"],[29,"07 私人别墅"],[42,"08 香港 · 校园空间"],[52,"09 酒店概念平面"],[55,"10 小户型改造"],[58,"11 教堂扩建研究"],[60,"尾声 · 联系"]];
 const main=document.getElementById('main'),menu=document.getElementById('menu'),zoom=document.getElementById('zoom');
 const links=document.getElementById('links');
 chapters.forEach(([p,t])=>{const a=document.createElement('a');a.href='#p'+p;a.innerHTML='<small>'+String(p).padStart(2,'0')+'</small>'+t;a.onclick=()=>menu.classList.remove('open');links.appendChild(a)});
@@ -63,9 +63,9 @@ zoom.addEventListener('touchmove',e=>{if(e.touches.length<2&&!zoom.classList.con
 zoom.addEventListener('wheel',e=>{if(!e.ctrlKey&&!zoom.classList.contains('big'))e.preventDefault()},{passive:false});
 const urls={};
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){loadImg(+e.target.dataset.page);io.unobserve(e.target)}})},{rootMargin:'2500px 0px'});
-for(let i=1;i<=63;i++){const f=document.createElement('figure');f.id='p'+i;f.dataset.page=i;
+for(let i=1;i<=62;i++){const f=document.createElement('figure');f.id='p'+i;f.dataset.page=i;
 urls[i]='img/p'+String(i).padStart(2,'0')+'.svg';
-f.innerHTML='<div class="ph">'+String(i).padStart(2,'0')+' / 63</div><div class="shield"></div>';
+f.innerHTML='<div class="ph">'+String(i).padStart(2,'0')+' / 62</div><div class="shield"></div>';
 f.querySelector('.shield').onclick=()=>openZoom(urls[i]);
 main.appendChild(f);io.observe(f)}
 const started={};
@@ -80,18 +80,18 @@ function reveal(){if(revealed)return;revealed=true;loadBar.style.width='100%';lo
 for(let i=1;i<=8;i++)loadImg(i);
 setTimeout(()=>{loader.classList.add('done');document.body.classList.remove('loading');
 setTimeout(()=>loader.remove(),700)},350)}
-function bump(){loadedCount++;const target=Math.round(loadedCount/63*100);
+function bump(){loadedCount++;const target=Math.round(loadedCount/62*100);
 const step=()=>{if(shownPct<target){shownPct++;loadBar.style.width=shownPct+'%';loadPct.textContent=shownPct+'%';
 requestAnimationFrame(step)}};requestAnimationFrame(step);
-if(loadedCount>=63)reveal()}
+if(loadedCount>=62)reveal()}
 setTimeout(reveal,20000);
-let next=1;async function worker(){while(next<=63){const i=next++;
+let next=1;async function worker(){while(next<=62){const i=next++;
 for(let t=0;t<3;t++){try{const r=await fetch(urls[i],{cache:'force-cache'});if(!r.ok)throw 0;await r.blob();break}
 catch(e){await new Promise(s=>setTimeout(s,700*(t+1)))}}bump()}}
 for(let k=0;k<6;k++)worker();
 const count=document.getElementById('count'),bar=document.getElementById('bar');
 addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight);
-bar.style.width=(p*100)+'%';count.textContent=Math.min(63,Math.max(1,Math.round(p*62)+1))+' / 63'},{passive:true});
+bar.style.width=(p*100)+'%';count.textContent=Math.min(62,Math.max(1,Math.round(p*61)+1))+' / 62'},{passive:true});
 /* 单击大图还原/关闭；拖动、捏合不误关。放大状态下单击先还原，再单击关闭。 */
 const zshield=document.getElementById('zshield');
 let tapStart=null,tapPointers=new Set(),tapMoved=false,tapPinched=false;
