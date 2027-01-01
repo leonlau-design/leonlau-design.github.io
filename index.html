@@ -22,7 +22,8 @@ figure .shield{position:absolute;inset:0;z-index:2}
 figure .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#555;letter-spacing:.3em;font-size:13px}
 footer{padding:44px 20px 60px;text-align:center;color:#aaa;font-size:14px;line-height:2}
 footer a{color:#b08d57;text-decoration:none}
-#zoom{position:fixed;inset:0;z-index:50;background:#000;display:none;overflow:auto}
+body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+#zoom{position:fixed;inset:0;z-index:50;background:#000;display:none;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #zoom.open{display:block}#zoom .wrap{position:relative;min-height:100%;display:flex;align-items:center}
 #zoom img{width:100%;display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none;transition:transform .25s}
 #zoom.big img{transform:scale(2.2)}
@@ -35,7 +36,7 @@ footer a{color:#b08d57;text-decoration:none}
 <main id="main"></main>
 <footer>LEON LAU 刘元 · 室内设计师 · 广州<br>
 <a href="tel:+8618520505857">+86 185 2050 5857</a> · <a href="mailto:6312277@gmail.com">6312277@gmail.com</a></footer>
-<div id="zoom"><button class="x" onclick="zoom.classList.remove('open','big')">×</button>
+<div id="zoom"><button class="x" onclick="closeZoom()">×</button>
 <div class="wrap"><img id="zimg" alt="" draggable="false"><div class="shield" id="zshield"></div></div></div>
 <script>
 const chapters=[[1,"封面"],[6,"01 马尔代夫 · 海岛度假村"],[10,"02 广州 · 酒店公区与客房"],[15,"03 广州 · 街舞工作室"],[18,"04 深圳 · 商业展示中心"],[24,"05 广州 · 酒店酒吧概念"],[27,"06 美陈装置"],[30,"07 私人别墅"],[43,"08 香港 · 校园空间"],[53,"09 酒店概念平面"],[56,"10 小户型改造"],[59,"11 教堂扩建研究"],[62,"尾声 · 联系"]];
@@ -43,10 +44,17 @@ const main=document.getElementById('main'),menu=document.getElementById('menu'),
 const links=document.getElementById('links');
 chapters.forEach(([p,t])=>{const a=document.createElement('a');a.href='#p'+p;a.innerHTML='<small>'+String(p).padStart(2,'0')+'</small>'+t;a.onclick=()=>menu.classList.remove('open');links.appendChild(a)});
 document.getElementById('menuBtn').onclick=()=>menu.classList.add('open');
+let savedY=0;
+function openZoom(src){document.getElementById('zimg').src=src;savedY=scrollY;
+document.body.style.top=(-savedY)+'px';document.body.classList.add('locked');zoom.classList.add('open')}
+function closeZoom(){zoom.classList.remove('open','big');document.body.classList.remove('locked');
+document.body.style.top='';scrollTo(0,savedY)}
+zoom.addEventListener('touchmove',e=>{if(!zoom.classList.contains('big'))e.preventDefault()},{passive:false});
+zoom.addEventListener('wheel',e=>{if(!zoom.classList.contains('big'))e.preventDefault()},{passive:false});
 const urls={};
 for(let i=1;i<=63;i++){const f=document.createElement('figure');f.id='p'+i;f.dataset.page=i;
 f.innerHTML='<div class="ph">'+String(i).padStart(2,'0')+' / 63</div><div class="shield"></div>';
-f.querySelector('.shield').onclick=()=>{if(urls[i]){document.getElementById('zimg').src=urls[i];zoom.classList.add('open')}};
+f.querySelector('.shield').onclick=()=>{if(urls[i])openZoom(urls[i])};
 main.appendChild(f)}
 async function load(i){for(let t=0;t<4;t++){try{const r=await fetch('pages/p'+String(i).padStart(2,'0')+'.b64.txt');if(!r.ok)throw 0;
 const b=await r.text();const bin=atob(b.trim());const bytes=new Uint8Array(bin.length);
