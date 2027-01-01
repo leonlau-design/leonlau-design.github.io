@@ -59,8 +59,8 @@ function openZoom(src){document.getElementById('zimg').src=src;savedY=scrollY;
 document.body.style.top=(-savedY)+'px';document.body.classList.add('locked');zoom.classList.add('open')}
 function closeZoom(){zoom.classList.remove('open','big');document.body.classList.remove('locked');
 document.body.style.top='';scrollTo(0,savedY)}
-zoom.addEventListener('touchmove',e=>{if(!zoom.classList.contains('big'))e.preventDefault()},{passive:false});
-zoom.addEventListener('wheel',e=>{if(!zoom.classList.contains('big'))e.preventDefault()},{passive:false});
+zoom.addEventListener('touchmove',e=>{if(e.touches.length<2&&!zoom.classList.contains('big'))e.preventDefault()},{passive:false});
+zoom.addEventListener('wheel',e=>{if(!e.ctrlKey&&!zoom.classList.contains('big'))e.preventDefault()},{passive:false});
 const urls={};
 for(let i=1;i<=63;i++){const f=document.createElement('figure');f.id='p'+i;f.dataset.page=i;
 f.innerHTML='<div class="ph">'+String(i).padStart(2,'0')+' / 63</div><div class="shield"></div>';
@@ -88,8 +88,24 @@ for(let k=0;k<4;k++)worker();
 const count=document.getElementById('count'),bar=document.getElementById('bar');
 addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight);
 bar.style.width=(p*100)+'%';count.textContent=Math.min(63,Math.max(1,Math.round(p*62)+1))+' / 63'},{passive:true});
-let lastTap=0;document.getElementById('zshield').onclick=()=>{const now=Date.now();
-if(now-lastTap<320)zoom.classList.toggle('big');lastTap=now};
+/* 单击大图还原/关闭；拖动、捏合不误关。放大状态下单击先还原，再单击关闭。 */
+const zshield=document.getElementById('zshield');
+let tapStart=null,tapPointers=new Set(),tapMoved=false,tapPinched=false;
+zshield.addEventListener('pointerdown',e=>{tapPointers.add(e.pointerId);
+if(tapPointers.size>1)tapPinched=true;
+if(tapPointers.size===1){tapStart={x:e.clientX,y:e.clientY,t:Date.now()};tapMoved=false}});
+zshield.addEventListener('pointermove',e=>{if(!tapStart||tapPointers.size!==1)return;
+if(Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>10)tapMoved=true});
+function tapEnd(e){const wasPinched=tapPinched||tapPointers.size>1;
+tapPointers.delete(e.pointerId);
+if(tapPointers.size>0)return;
+const clean=tapStart&&!tapMoved&&!wasPinched&&Date.now()-tapStart.t<500;
+tapStart=null;tapPinched=false;
+if(!clean)return;
+if(zoom.classList.contains('big'))zoom.classList.remove('big');else closeZoom()}
+zshield.addEventListener('pointerup',tapEnd);
+zshield.addEventListener('pointercancel',e=>{tapPointers.delete(e.pointerId);
+if(tapPointers.size===0){tapStart=null;tapPinched=false}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
 document.addEventListener('selectstart',e=>e.preventDefault());
